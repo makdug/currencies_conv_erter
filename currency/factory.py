@@ -11,7 +11,7 @@ def create_storage():
     if mongo_url:
         return MongoCache(
             mongo_url,
-            os.getenv("MONGO_DB", "currency_converter"),
+            os.getenv("MONGO_DB", "pay_dash"),
         )
     return JsonCache(os.getenv("CACHE_PATH", "data/cache.json"))
 

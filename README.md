@@ -1,9 +1,11 @@
-# Конвертер валют
+# pay dash
 
-[![CI](https://github.com/makdug/currencies_conv_erter/actions/workflows/ci.yml/badge.svg)](https://github.com/makdug/currencies_conv_erter/actions/workflows/ci.yml)
+[![CI](https://github.com/makdug/pay_dash/actions/workflows/ci.yml/badge.svg)](https://github.com/makdug/pay_dash/actions/workflows/ci.yml)
 
-Учебный dashboard на Flask: конвертер валют по актуальному курсу, таблица всех
-поддерживаемых валют, график за 7 дней и журнал операций.
+Учебный веб-сервис для оплаты зарубежных сервисов: сравнивает итоговую цену
+(курс + комиссия) и помогает выбрать выгодный и надёжный сервис. Текущее ядро —
+валютный калькулятор: курсы всех поддерживаемых валют, график за 7 дней
+и журнал операций.
 
 ## Что умеет
 
@@ -95,7 +97,7 @@ RATES_SOURCE=csv python main.py
 
 ```bash
 MONGO_URL=mongodb://localhost:27017
-MONGO_DB=currency_converter
+MONGO_DB=pay_dash
 ```
 
 В тестах MongoDB подменяется через `mongomock`, поэтому настоящая база для
@@ -112,7 +114,7 @@ MONGO_DB=currency_converter
 | `PORT` | `8008` | Порт сервера. |
 | `CACHE_PATH` | `data/cache.json` | JSON-хранилище, если MongoDB выключена. |
 | `MONGO_URL` | — | Строка подключения к MongoDB. |
-| `MONGO_DB` | `currency_converter` | Имя базы MongoDB. |
+| `MONGO_DB` | `pay_dash` | Имя базы MongoDB. |
 | `RATES_TTL` | `60` | Сколько секунд считать снимок курсов свежим. |
 | `INTRADAY_TTL` | `60` | TTL последней минутной свечи. |
 | `HISTORY_TTL` | `300` | TTL истории для графика. |
@@ -244,7 +246,7 @@ curl "http://localhost:8008/api/health"
 ```
 
 Готовая коллекция Postman лежит в
-`postman/currency-converter.postman_collection.json`.
+`postman/pay_dash.postman_collection.json`.
 
 ## Результаты и тестирование
 
@@ -268,6 +270,8 @@ flake8 .
 
 ## Планы
 
+- [ ] Дашборд сервисов оплаты: список сервисов, итоговая цена с комиссией
+      и оценка надёжности (ядро — расчёт курсов — уже готово).
 - [ ] Добавить service worker и PWA, чтобы dashboard открывался без сети.
 - [ ] Обновлять `currency/rates.csv` по расписанию.
 - [ ] Добавить криптовалюты и металлы.

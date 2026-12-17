@@ -15,7 +15,7 @@ services:
       RATES_SOURCE: auto
       CSV_RATES_PATH: /app/currency/rates.csv
       MONGO_URL: mongodb://mongo:27017
-      MONGO_DB: currency_converter
+      MONGO_DB: pay_dash
       CACHE_PATH: /app/data/cache.json
       HOST: 0.0.0.0
       PORT: 8008

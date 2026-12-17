@@ -1,8 +1,8 @@
 const I18N = {
   ru: {
-    title: "Конвертер валют",
+    title: "pay dash",
     subtitle: "Курсы, конвертация и история — локальный dashboard",
-    converter: "Конвертер",
+    converter: "Калькулятор",
     chart: "График за 7 дней",
     rates: "Курсы валют",
     amount: "Сумма",
@@ -53,9 +53,9 @@ const I18N = {
     footer: "Данные: Massive. Учебный проект, не инвестиционная рекомендация.",
   },
   en: {
-    title: "Currency Converter",
+    title: "pay dash",
     subtitle: "Rates, conversion and history — a local dashboard",
-    converter: "Converter",
+    converter: "Calculator",
     chart: "7-day chart",
     rates: "Exchange rates",
     amount: "Amount",

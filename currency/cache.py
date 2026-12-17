@@ -92,7 +92,7 @@ class MongoCache:
     def __init__(
         self,
         url="mongodb://localhost:27017",
-        db_name="currency_converter",
+        db_name="pay_dash",
         client=None,
     ):
         self.url = url

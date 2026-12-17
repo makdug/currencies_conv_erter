@@ -75,7 +75,7 @@ def client():
 def test_index_returns_html(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Конвертер валют" in response.get_data(as_text=True)
+    assert "pay dash" in response.get_data(as_text=True)
 
 
 def test_currencies(client):

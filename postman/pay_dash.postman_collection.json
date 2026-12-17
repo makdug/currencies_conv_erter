@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Currency Converter",
-    "description": "Локальный dashboard конвертера валют",
+    "name": "pay dash",
+    "description": "pay dash — локальный dashboard: курсы, конвертация, история",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
