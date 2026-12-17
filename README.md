@@ -1,6 +1,6 @@
 # pay dash
 
-[![CI](https://github.com/makdug/pay_dash/actions/workflows/ci.yml/badge.svg)](https://github.com/makdug/pay_dash/actions/workflows/ci.yml)
+[![CI](https://github.com/makdug/currencies_conv_erter/actions/workflows/ci.yml/badge.svg)](https://github.com/makdug/currencies_conv_erter/actions/workflows/ci.yml)
 
 Учебный веб-сервис для оплаты зарубежных сервисов: сравнивает итоговую цену
 (курс + комиссия) и помогает выбрать выгодный и надёжный сервис. Текущее ядро —
