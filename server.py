@@ -27,43 +27,14 @@ def create_app(service=None):
     def currencies():
         return jsonify({"currencies": service.get_currencies()})
 
-    @app.get("/api/rates")
-    def rates():
-        try:
-            return jsonify(service.get_rates(request.args.get("base", "USD")))
-        except ServiceError as error:
-            return _error_response(error)
-
-    @app.get("/api/convert")
-    def convert():
+    @app.get("/api/services")
+    def services():
         try:
             return jsonify(
-                service.convert(
-                    request.args.get("from", "USD"),
-                    request.args.get("to", "EUR"),
-                    request.args.get("amount", "100"),
-                )
-            )
-        except ServiceError as error:
-            return _error_response(error)
-
-    @app.get("/api/operations")
-    def operations():
-        try:
-            return jsonify(
-                {"operations": service.get_operations(request.args.get("limit", 50))}
-            )
-        except ServiceError as error:
-            return _error_response(error)
-
-    @app.get("/api/history")
-    def history():
-        try:
-            return jsonify(
-                service.get_history(
-                    request.args.get("from", "USD"),
-                    request.args.get("to", "EUR"),
-                    request.args.get("days", "7"),
+                service.get_services(
+                    request.args.get("currency", "EUR"),
+                    request.args.get("amount", "25"),
+                    verified=request.args.get("verified") in ("1", "true"),
                 )
             )
         except ServiceError as error:
@@ -77,7 +48,7 @@ def create_app(service=None):
         return jsonify(
             {
                 "status": "ok",
-                "provider": getattr(service, "provider_name", "massive"),
+                "provider": getattr(service, "provider_name", "csv"),
                 "cache": cache_info,
             }
         )

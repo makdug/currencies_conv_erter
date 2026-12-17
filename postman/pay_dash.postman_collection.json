@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "pay dash",
-    "description": "pay dash — локальный dashboard: курсы, конвертация, история",
+    "description": "pay dash — локальный дашборд сервисов оплаты: итоговая цена, надёжность, фильтры",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,6 +12,13 @@
   ],
   "item": [
     {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
       "name": "Currencies",
       "request": {
         "method": "GET",
@@ -19,31 +26,17 @@
       }
     },
     {
-      "name": "Rates",
+      "name": "Services",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/rates?base=USD"
+        "url": "{{baseUrl}}/api/services?amount=25&currency=EUR"
       }
     },
     {
-      "name": "Convert",
+      "name": "Services (verified)",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/convert?from=USD&to=EUR&amount=100"
-      }
-    },
-    {
-      "name": "History",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/history?from=USD&to=EUR&days=7"
-      }
-    },
-    {
-      "name": "Operations",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/operations?limit=50"
+        "url": "{{baseUrl}}/api/services?amount=25&currency=EUR&verified=1"
       }
     },
     {

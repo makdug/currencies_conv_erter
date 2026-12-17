@@ -8,7 +8,7 @@ from pymongo import MongoClient
 
 
 class JsonCache:
-    """Локальный JSON-кэш: курсы, история и журнал операций."""
+    """Локальный JSON-кэш курсов."""
 
     def __init__(self, path):
         self.path = Path(path)
@@ -46,43 +46,13 @@ class JsonCache:
             self.data["rates"] = rates
             self._write()
 
-    def get_pair(self, pair):
-        with self._lock:
-            return self.data.get("pairs", {}).get(pair)
-
-    def save_pair(self, pair, data):
-        with self._lock:
-            self.data.setdefault("pairs", {})[pair] = data
-            self._write()
-
-    def get_history(self, pair):
-        with self._lock:
-            return self.data.get("history", {}).get(pair)
-
-    def save_history(self, pair, data):
-        with self._lock:
-            self.data.setdefault("history", {})[pair] = data
-            self._write()
-
-    def add_operation(self, operation):
-        with self._lock:
-            self.data.setdefault("operations", []).append(operation)
-            self._write()
-
-    def get_operations(self, limit=50):
-        with self._lock:
-            operations = self.data.get("operations", [])
-            return list(reversed(operations[-limit:]))
-
     def info(self):
         with self._lock:
             rates = self.data.get("rates") or {}
-            operations = self.data.get("operations", [])
             return {
                 "has_rates": bool(rates),
                 "path": str(self.path),
                 "backend": "json",
-                "operations_count": len(operations),
             }
 
 
@@ -100,9 +70,6 @@ class MongoCache:
         self.client = client or MongoClient(url)
         self.db = self.client[db_name]
         self._rates = self.db["rates"]
-        self._pairs = self.db["pairs"]
-        self._history = self.db["history"]
-        self._operations = self.db["operations"]
 
     @staticmethod
     def _get(collection, key):
@@ -123,36 +90,10 @@ class MongoCache:
     def save_rates(self, rates):
         self._set(self._rates, "rates", rates)
 
-    def get_pair(self, pair):
-        return self._get(self._pairs, pair)
-
-    def save_pair(self, pair, data):
-        self._set(self._pairs, pair, data)
-
-    def get_history(self, pair):
-        return self._get(self._history, pair)
-
-    def save_history(self, pair, data):
-        self._set(self._history, pair, data)
-
-    def add_operation(self, operation):
-        document = dict(operation)
-        document["_id"] = document["id"]
-        self._operations.insert_one(document)
-
-    def get_operations(self, limit=50):
-        cursor = (
-            self._operations.find({}, {"_id": 0})
-            .sort("timestamp", -1)
-            .limit(limit)
-        )
-        return list(cursor)
-
     def info(self):
         rates = self.get_rates()
         return {
             "has_rates": bool(rates),
             "path": self.url,
             "backend": "mongodb",
-            "operations_count": self._operations.count_documents({}),
         }

@@ -7,35 +7,19 @@ from currency.cache import JsonCache, MongoCache
 def test_json_cache_roundtrip(tmp_path):
     cache = JsonCache(tmp_path / "cache.json")
     assert cache.get_rates() is None
-    assert cache.get_pair("EURUSD") is None
-    assert cache.get_history("USDEUR:7") is None
-    assert cache.get_operations() == []
+    assert cache.info()["has_rates"] is False
 
     cache.save_rates(
         {
             "pairs": {"EURUSD": {"rate": 1.1}},
-            "as_of": "2026-11-23",
-        }
-    )
-    cache.save_pair("EURUSD", {"rate": 1.2})
-    cache.save_history("USDEUR:7", {"points": []})
-    cache.add_operation(
-        {
-            "id": "op-1",
-            "timestamp": "2026-11-24T00:00:00Z",
-            "amount": 10,
+            "fetched_at": "2026-12-16T00:00:00Z",
         }
     )
 
-    assert cache.get_rates()["as_of"] == "2026-11-23"
-    assert cache.get_pair("EURUSD")["rate"] == 1.2
-    assert cache.get_history("USDEUR:7")["points"] == []
-    assert cache.get_operations()[0]["id"] == "op-1"
-
+    assert cache.get_rates()["pairs"]["EURUSD"]["rate"] == 1.1
     info = cache.info()
     assert info["has_rates"] is True
     assert info["backend"] == "json"
-    assert info["operations_count"] == 1
     assert info["path"].endswith("cache.json")
 
 
@@ -64,39 +48,13 @@ def test_mongo_cache_roundtrip():
         client=MongoClient(),
     )
     assert cache.get_rates() is None
-    assert cache.get_pair("EURUSD") is None
-    assert cache.get_history("USDEUR:7") is None
-    assert cache.get_operations() == []
 
-    cache.save_rates({"as_of": "2026-11-23"})
-    cache.save_pair("EURUSD", {"rate": 1.2})
-    cache.save_history("USDEUR:7", {"points": []})
-    cache.add_operation(
-        {
-            "id": "op-1",
-            "timestamp": "2026-11-24T00:00:00Z",
-            "amount": 10,
-        }
-    )
-    cache.add_operation(
-        {
-            "id": "op-2",
-            "timestamp": "2026-11-24T01:00:00Z",
-            "amount": 20,
-        }
-    )
+    cache.save_rates({"fetched_at": "2026-12-16T00:00:00Z"})
 
-    assert cache.get_rates()["as_of"] == "2026-11-23"
-    assert cache.get_pair("EURUSD")["rate"] == 1.2
-    assert cache.get_history("USDEUR:7")["points"] == []
-    operations = cache.get_operations()
-    assert [item["id"] for item in operations] == ["op-2", "op-1"]
-    assert cache.get_operations(limit=1)[0]["id"] == "op-2"
-
+    assert cache.get_rates()["fetched_at"] == "2026-12-16T00:00:00Z"
     info = cache.info()
     assert info["has_rates"] is True
     assert info["backend"] == "mongodb"
-    assert info["operations_count"] == 2
 
 
 def test_mongo_cache_uses_default_client(monkeypatch):

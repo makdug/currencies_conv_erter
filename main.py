@@ -9,13 +9,11 @@ load_dotenv()
 
 def main():
     service = create_service()
-    rates = service.get_rates("USD")
-    print("База:", rates["base"], "источник:", rates["source"])
-    print("USD -> EUR:", rates["rates"].get("EUR"))
-    print("100 USD -> EUR:", service.convert("USD", "EUR", 100))
-    history = service.get_history("USD", "EUR", 7)
-    print("Точек истории:", len(history["points"]))
-    print("Операций в журнале:", len(service.get_operations()))
+    result = service.get_services("EUR", 25)
+    print("База:", result["currency"], "-> RUB:", result["base_rate_rub"])
+    for offer in result["offers"]:
+        print(offer["name"], "—", offer["total_rub"], "₽")
+    print("Сервисов в каталоге:", len(service.catalog.services))
 
 
 if __name__ == "__main__":

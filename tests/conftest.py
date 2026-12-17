@@ -1,44 +1,65 @@
+import json
 from datetime import datetime, timezone
 
 import pytest
 
 from currency.cache import JsonCache
-from currency.provider import ProviderError
+from currency.payment_services import PaymentServicesCatalog
 from currency.service import RateService
 
 
 class FakeProvider:
-    source_name = "massive"
+    source_name = "csv"
 
-    def __init__(self, pairs=None, intraday=None, daily=None, error=None):
+    def __init__(self, pairs=None, error=None):
         self.pairs = pairs or {}
-        self.intraday = intraday
-        self.daily = daily or {}
         self.error = error
         self.calls = []
 
-    def fetch_grouped(self, day):
+    def fetch_grouped(self, day=None):
         self.calls.append(("grouped", day))
         if self.error:
             raise self.error
         return self.pairs
 
-    def fetch_intraday(self, pair):
-        self.calls.append(("intraday", pair))
-        if self.intraday is None:
-            raise ProviderError("no_data")
-        return self.intraday
 
-    def fetch_daily(self, pair, days=7):
-        self.calls.append(("daily", pair, days))
-        if pair in self.daily:
-            return self.daily[pair]
-        raise ProviderError("no_data")
+SERVICES = [
+    {
+        "id": "xpay",
+        "name": "XPay",
+        "url": "https://example.com/xpay",
+        "markup_pct": 2.0,
+        "fee_pct": 5.0,
+        "fee_fixed_rub": 0,
+        "min_rub": 100,
+        "avg_minutes": 5,
+        "rating": 4.6,
+        "reviews": 87,
+        "verified": True,
+        "checked_at": "2026-12-16",
+        "notes": "карта РФ, возврат при сбое",
+    },
+    {
+        "id": "paybot",
+        "name": "ОплатиБот",
+        "url": "https://example.com/paybot",
+        "markup_pct": 1.0,
+        "fee_pct": 8.0,
+        "fee_fixed_rub": 0,
+        "min_rub": 500,
+        "avg_minutes": 60,
+        "rating": None,
+        "reviews": 0,
+        "verified": False,
+        "checked_at": "2026-12-14",
+        "notes": "мало отзывов",
+    },
+]
 
 
 @pytest.fixture
 def fixed_now():
-    return datetime(2026, 11, 24, 0, 42, tzinfo=timezone.utc)
+    return datetime(2026, 12, 16, 0, 42, tzinfo=timezone.utc)
 
 
 @pytest.fixture
@@ -49,9 +70,10 @@ def cache(tmp_path):
 @pytest.fixture
 def pairs():
     return {
-        "EURUSD": {"rate": 1.1, "timestamp": 1795478399999},
-        "USDJPY": {"rate": 150.0, "timestamp": 1795478399999},
-        "GBPUSD": {"rate": 1.25, "timestamp": 1795478399999},
+        "EURUSD": {"rate": 1.0},
+        "USDRUB": {"rate": 100.0},
+        "USDJPY": {"rate": 150.0},
+        "GBPUSD": {"rate": 1.25},
     }
 
 
@@ -61,12 +83,18 @@ def provider(pairs):
 
 
 @pytest.fixture
-def service(provider, cache, fixed_now):
+def catalog(tmp_path):
+    path = tmp_path / "services.json"
+    path.write_text(json.dumps(SERVICES), encoding="utf-8")
+    return PaymentServicesCatalog(path)
+
+
+@pytest.fixture
+def service(provider, cache, catalog, fixed_now):
     return RateService(
         provider=provider,
         cache=cache,
+        catalog=catalog,
         rates_ttl=300,
-        intraday_ttl=60,
-        history_ttl=300,
         now=lambda: fixed_now,
     )

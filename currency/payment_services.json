@@ -1,0 +1,62 @@
+[
+  {
+    "id": "xpay",
+    "name": "XPay",
+    "url": "https://example.com/xpay",
+    "markup_pct": 1.8,
+    "fee_pct": 3.0,
+    "fee_fixed_rub": 0,
+    "min_rub": 100,
+    "avg_minutes": 5,
+    "rating": 4.6,
+    "reviews": 87,
+    "verified": true,
+    "checked_at": "2026-12-16",
+    "notes": "карта РФ, возврат при сбое"
+  },
+  {
+    "id": "payhub",
+    "name": "PayHub",
+    "url": "https://example.com/payhub",
+    "markup_pct": 1.4,
+    "fee_pct": 5.0,
+    "fee_fixed_rub": 0,
+    "min_rub": 100,
+    "avg_minutes": 5,
+    "rating": 4.4,
+    "reviews": 41,
+    "verified": true,
+    "checked_at": "2026-12-16",
+    "notes": "карта РФ"
+  },
+  {
+    "id": "wallet24",
+    "name": "Кошелёк24",
+    "url": "https://example.com/wallet24",
+    "markup_pct": 2.6,
+    "fee_pct": 2.5,
+    "fee_fixed_rub": 0,
+    "min_rub": 300,
+    "avg_minutes": 15,
+    "rating": 4.1,
+    "reviews": 23,
+    "verified": true,
+    "checked_at": "2026-12-15",
+    "notes": "СБП, лимит 50 000 ₽"
+  },
+  {
+    "id": "paybot",
+    "name": "ОплатиБот",
+    "url": "https://example.com/paybot",
+    "markup_pct": 1.0,
+    "fee_pct": 7.5,
+    "fee_fixed_rub": 0,
+    "min_rub": 500,
+    "avg_minutes": 60,
+    "rating": null,
+    "reviews": 0,
+    "verified": false,
+    "checked_at": "2026-12-14",
+    "notes": "мало отзывов, выдача до часа"
+  }
+]

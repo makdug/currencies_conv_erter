@@ -11,9 +11,8 @@ services:
     ports:
       - "8008:8008"
     environment:
-      MASSIVE_API_KEY: ${MASSIVE_API_KEY}
-      RATES_SOURCE: auto
       CSV_RATES_PATH: /app/currency/rates.csv
+      PAYMENT_SERVICES_PATH: /app/currency/payment_services.json
       MONGO_URL: mongodb://mongo:27017
       MONGO_DB: pay_dash
       CACHE_PATH: /app/data/cache.json

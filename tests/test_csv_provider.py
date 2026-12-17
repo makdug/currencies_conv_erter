@@ -1,7 +1,7 @@
 import pytest
 
 from currency.csv_provider import CsvRateProvider
-from currency.provider import ProviderError
+from currency.errors import ProviderError
 
 
 def write_csv(tmp_path, text):
@@ -10,26 +10,15 @@ def write_csv(tmp_path, text):
     return path
 
 
-def test_csv_provider_loads_and_reads(tmp_path):
+def test_csv_provider_loads_pairs(tmp_path):
     path = write_csv(
         tmp_path,
         "base,quote,rate\nUSD,EUR,0.9\nUSD,GBP,0.8\n",
     )
     provider = CsvRateProvider(path)
     assert provider.source_name == "csv"
-    assert provider.fetch_grouped("2026-11-24")["USDEUR"]["rate"] == 0.9
-    assert provider.fetch_intraday("USDEUR")["rate"] == 0.9
-    assert provider.fetch_daily("USDEUR", 7) == [
-        {"date": "csv", "rate": 0.9}
-    ]
-    assert provider.fetch_intraday("EURUSD")["rate"] == pytest.approx(1 / 0.9)
-    eur_usd_point = provider.fetch_daily("EURUSD", 7)[0]
-    assert eur_usd_point["date"] == "csv"
-    assert eur_usd_point["rate"] == pytest.approx(1 / 0.9)
-    assert provider.fetch_intraday("EURGBP")["rate"] == pytest.approx(0.8 / 0.9)
-    with pytest.raises(ProviderError, match="no_data"):
-        provider.fetch_intraday("JPYCHF")
-    assert provider.fetch_daily("JPYCHF", 7) == []
+    assert provider.fetch_grouped()["USDEUR"]["rate"] == 0.9
+    assert provider.fetch_grouped("2026-12-16")["USDGBP"]["rate"] == 0.8
 
 
 def test_csv_provider_missing_file(tmp_path):
@@ -46,11 +35,15 @@ def test_csv_provider_invalid_number(tmp_path):
         CsvRateProvider(path)
 
 
-def test_csv_provider_skips_empty_rows(tmp_path):
+def test_csv_provider_skips_bad_rows(tmp_path):
     path = write_csv(
         tmp_path,
-        "base,quote,rate\nUSD,EUR,\nUSD,GBP,0.8\n",
+        "base,quote,rate\n"
+        "USD,EUR,\n"
+        ",GBP,1.2\n"
+        "EUR,,1.1\n"
+        "USD,CHF,0\n"
+        "USD,JPY,150\n",
     )
     provider = CsvRateProvider(path)
-    assert "USDEUR" not in provider.pairs
-    assert "USDGBP" in provider.pairs
+    assert sorted(provider.pairs) == ["USDJPY"]

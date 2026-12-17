@@ -1,16 +1,22 @@
 from currency.cache import JsonCache
 from currency.csv_provider import CsvRateProvider
 from currency.factory import create_service, create_storage
-from currency.provider import MassiveProvider
+from currency.payment_services import PaymentServicesCatalog
 
 
-def make_csv(tmp_path):
-    path = tmp_path / "rates.csv"
-    path.write_text(
-        "base,quote,rate\nUSD,EUR,0.9\n",
+def make_files(tmp_path):
+    csv_path = tmp_path / "rates.csv"
+    csv_path.write_text(
+        "base,quote,rate\nUSD,EUR,1.0\nUSD,RUB,100\n",
         encoding="utf-8",
     )
-    return path
+    services_path = tmp_path / "services.json"
+    services_path.write_text(
+        '[{"id": "xpay", "name": "XPay", '
+        '"markup_pct": 2, "fee_pct": 5}]',
+        encoding="utf-8",
+    )
+    return csv_path, services_path
 
 
 def test_create_storage_json(monkeypatch, tmp_path):
@@ -35,41 +41,19 @@ def test_create_storage_mongo(monkeypatch):
     assert storage.db == "testdb"
 
 
-def test_create_service_uses_csv_when_requested(monkeypatch, tmp_path):
-    monkeypatch.setenv("RATES_SOURCE", "csv")
-    monkeypatch.setenv("MASSIVE_API_KEY", "test-key")
-    monkeypatch.setenv("CSV_RATES_PATH", str(make_csv(tmp_path)))
+def test_create_service(monkeypatch, tmp_path):
+    csv_path, services_path = make_files(tmp_path)
+    monkeypatch.setenv("CSV_RATES_PATH", str(csv_path))
+    monkeypatch.setenv("PAYMENT_SERVICES_PATH", str(services_path))
     monkeypatch.setenv("CACHE_PATH", str(tmp_path / "cache.json"))
     monkeypatch.delenv("MONGO_URL", raising=False)
 
     service = create_service()
     assert isinstance(service.provider, CsvRateProvider)
-    assert service.fallback_provider is None
+    assert isinstance(service.catalog, PaymentServicesCatalog)
     assert isinstance(service.cache, JsonCache)
-    assert service.get_rates("USD")["rates"]["EUR"] == 0.9
-
-
-def test_create_service_uses_massive_with_csv_fallback(
-    monkeypatch, tmp_path
-):
-    monkeypatch.setenv("RATES_SOURCE", "auto")
-    monkeypatch.setenv("MASSIVE_API_KEY", "test-key")
-    monkeypatch.setenv("CSV_RATES_PATH", str(make_csv(tmp_path)))
-    monkeypatch.setenv("CACHE_PATH", str(tmp_path / "cache.json"))
-    monkeypatch.delenv("MONGO_URL", raising=False)
-
-    service = create_service()
-    assert isinstance(service.provider, MassiveProvider)
-    assert isinstance(service.fallback_provider, CsvRateProvider)
-
-
-def test_create_service_without_key_uses_csv(monkeypatch, tmp_path):
-    monkeypatch.setenv("RATES_SOURCE", "auto")
-    monkeypatch.delenv("MASSIVE_API_KEY", raising=False)
-    monkeypatch.setenv("CSV_RATES_PATH", str(make_csv(tmp_path)))
-    monkeypatch.setenv("CACHE_PATH", str(tmp_path / "cache.json"))
-    monkeypatch.delenv("MONGO_URL", raising=False)
-
-    service = create_service()
-    assert isinstance(service.provider, CsvRateProvider)
-    assert service.fallback_provider is None
+    result = service.get_services("EUR", "25")
+    assert result["base_rate_rub"] == 100.0
+    offer = result["offers"][0]
+    assert offer["id"] == "xpay"
+    assert offer["total_rub"] == 2677.5

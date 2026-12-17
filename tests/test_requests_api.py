@@ -22,12 +22,12 @@ def live_server(tmp_path_factory):
         yield BASE_URL
         return
 
-    os.environ["RATES_SOURCE"] = "csv"
     os.environ["MONGO_URL"] = ""
     os.environ["CACHE_PATH"] = str(
         tmp_path_factory.mktemp("live") / "cache.json"
     )
     os.environ["CSV_RATES_PATH"] = "currency/rates.csv"
+    os.environ["PAYMENT_SERVICES_PATH"] = "currency/payment_services.json"
 
     from server import create_app
 
@@ -55,36 +55,34 @@ def test_health(live_server):
     assert response.json()["status"] == "ok"
 
 
-def test_convert(live_server):
+def test_services(live_server):
     response = requests.get(
-        f"{live_server}/api/convert",
-        params={"from": "USD", "to": "EUR", "amount": 100},
+        f"{live_server}/api/services",
+        params={"amount": 25, "currency": "EUR"},
         timeout=5,
     )
     payload = response.json()
     assert response.status_code == 200
-    assert payload["from"] == "USD"
-    assert payload["to"] == "EUR"
-    assert payload["result"] > 0
+    assert payload["currency"] == "EUR"
+    assert payload["offers"]
+    assert payload["offers"][0]["id"] == "xpay"
 
 
-def test_operations(live_server):
-    requests.get(
-        f"{live_server}/api/convert",
-        params={"from": "USD", "to": "EUR", "amount": 1},
+def test_services_verified(live_server):
+    response = requests.get(
+        f"{live_server}/api/services",
+        params={"amount": 25, "currency": "EUR", "verified": 1},
         timeout=5,
     )
-    response = requests.get(f"{live_server}/api/operations", timeout=5)
     payload = response.json()
     assert response.status_code == 200
-    assert "operations" in payload
-    assert payload["operations"]
+    assert all(offer["verified"] for offer in payload["offers"])
 
 
 def test_negative_amount(live_server):
     response = requests.get(
-        f"{live_server}/api/convert",
-        params={"from": "USD", "to": "EUR", "amount": -1},
+        f"{live_server}/api/services",
+        params={"amount": -1, "currency": "EUR"},
         timeout=5,
     )
     assert response.status_code == 400
